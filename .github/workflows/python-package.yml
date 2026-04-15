@@ -52,3 +52,8 @@ jobs:
 
       - name: Build package
         run: python -m build
+
+      - name: Smoke test installed package
+        run: |
+          python -m pip install dist/*.whl
+          python -m tokenq --version

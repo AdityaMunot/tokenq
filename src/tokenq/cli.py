@@ -7,6 +7,18 @@ from typing import Optional
 
 from . import __version__
 
+MODE_CHOICES = ("local", "premium", "hybrid")
+DEFAULT_MODE = "hybrid"
+
+
+def add_mode_argument(parser: argparse.ArgumentParser) -> None:
+    parser.add_argument(
+        "--mode",
+        choices=MODE_CHOICES,
+        default=DEFAULT_MODE,
+        help="model routing mode to use",
+    )
+
 
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
@@ -23,22 +35,12 @@ def build_parser() -> argparse.ArgumentParser:
 
     add_parser = subparsers.add_parser("add", help="add a task to the queue")
     add_parser.add_argument("task", help="task, question, or request to queue")
-    add_parser.add_argument(
-        "--mode",
-        choices=("local", "premium", "hybrid"),
-        default="hybrid",
-        help="model routing mode to use",
-    )
+    add_mode_argument(add_parser)
 
     subparsers.add_parser("list", help="list queued tasks")
 
     run_parser = subparsers.add_parser("run", help="run queued tasks")
-    run_parser.add_argument(
-        "--mode",
-        choices=("local", "premium", "hybrid"),
-        default="hybrid",
-        help="model routing mode to use",
-    )
+    add_mode_argument(run_parser)
 
     subparsers.add_parser("status", help="show queue status")
 
