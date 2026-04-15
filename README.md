@@ -1,64 +1,67 @@
 # tokenq
 
-`tokenq` is a token-aware task queue for LLM work.
+`tokenq` is an early idea for a token-aware task queue for LLM work.
 
-It helps users queue tasks, split large prompts into manageable work units, and route that work through local, premium, or hybrid LLM pipelines.
+The goal is simple: make it easier to queue up AI tasks, break large requests into smaller pieces, and decide which work should run locally, which work needs a stronger model, and which work should use both.
 
 ## Why
 
-LLM work often gets interrupted by token limits, rate limits, large context windows, and unclear model routing.
+Working with LLMs gets messy fast. A task might hit a token limit, need more context than one prompt can hold, or feel too expensive to run through a premium model from start to finish.
 
-`tokenq` treats AI work like a queue:
+`tokenq` treats that work like a queue instead of a one-off prompt.
 
-- stack tasks, issues, questions, research requests, and coding work
-- break large work into smaller token-sized chunks
-- run fully local, fully premium, or hybrid model pipelines
-- use local models for bulk work when useful
-- use premium models where judgment, verification, or final execution matters
-- keep outputs and intermediate context organized
+The rough shape:
+
+- add tasks, questions, research requests, or coding work to a queue
+- split large prompts into smaller chunks when needed
+- run cheap or repetitive work on a local model
+- send harder reasoning, verification, or final output to a stronger model
+- keep the intermediate notes and outputs in one place
 
 ## Modes
 
 ### Local
 
-Run tasks through local models such as Qwen, Llama, or Mistral through Ollama.
+Run the task through a local model, probably through Ollama.
 
-Good for drafts, summaries, classification, context compression, and background processing.
+This should be useful for drafts, summaries, classification, context compression, and other background work where perfect judgment is not required.
 
 ### Premium
 
-Run tasks through premium or cloud models such as Claude Code, ChatGPT, OpenAI, Anthropic, or other supported providers.
+Run the task through a stronger hosted model or coding agent.
 
-Good for complex reasoning, implementation, verification, debugging, and final analysis.
+This is the better fit for implementation, debugging, verification, final analysis, or anything where the cost of being wrong is higher.
 
 ### Hybrid
 
-Use local and premium models together.
+Use both.
 
-Example:
-
-```text
-Qwen local -> gather context and summarize
-Claude Code -> verify, reason deeply, and apply final changes
-```
-
-Another example:
+A local model can do the first pass, gather context, or reduce a pile of text. A stronger model can then make the harder calls.
 
 ```text
-web/search tool -> gather data
-local LLM -> filter and summarize
-premium LLM -> analyze and produce final answer
+local model -> summarize the repo
+premium model -> inspect the summary, verify the risky parts, and produce the final answer
 ```
 
-## Product Principle
+Another possible flow:
 
-Local models do volume.
+```text
+search -> collect sources
+local model -> filter and compress
+premium model -> reason over the result
+```
 
-Premium models do judgment.
+## Working principle
 
-`tokenq` makes the handoff manageable.
+Local models are good for volume.
 
-## Early CLI Shape
+Premium models are better for judgment.
+
+`tokenq` is meant to make the handoff less manual.
+
+## Possible CLI
+
+The package is set up with a PyPA-style `src/` layout, so it can grow into a normal Python package and eventually be published to PyPI.
 
 ```bash
 tokenq add "Review this repo and find risks"
@@ -70,8 +73,31 @@ tokenq run --mode hybrid
 tokenq status
 ```
 
+For local development:
+
+```bash
+python -m pip install -e .
+tokenq --version
+python -m tokenq
+```
+
+## Development workflow
+
+Create work branches under your user namespace:
+
+```bash
+git switch -c user/aditya/chore/project-bootstrap
+```
+
+Use this shape:
+
+```text
+user/<username>/<type>/<short-name>
+```
+
 ## Status
 
 - Stage: planning
 - Repository: public
-- Push policy: keep changes local until explicitly approved
+
+Nothing here is stable yet. The package structure is in place, but the real queue implementation still needs to be built.
