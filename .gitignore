@@ -1,0 +1,39 @@
+.DS_Store
+
+# Local Codex workspace notes
+.codex/
+CODEX.md
+
+# Environment and secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+
+# Dependencies and build output
+node_modules/
+dist/
+build/
+out/
+coverage/
+
+# Python
+__pycache__/
+*.egg-info/
+.pytest_cache/
+.venv/
+venv/
+
+# .NET
+bin/
+obj/
+
+# Local tool/cache folders
+.azure/
+.aws/
+.terraform/
+*.tfstate
+*.tfstate.*
